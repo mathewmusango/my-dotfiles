@@ -6,11 +6,24 @@
 # available without shadowing the distro package with a second host install,
 # and decouples the CLI version from the distro entirely.
 #
+# Two mounts are what make this host's names work inside the container, because
+# podman replaces the container's /etc/resolv.conf with the upstream servers and
+# the image ships its own CA bundle:
+#
+#   - the host's resolv.conf, so names this host answers locally (`*.mus.com`
+#     via dnsmasq) resolve here too;
+#   - the host's generated CA bundle, so every CA the host trusts is trusted
+#     here. Adding a CA is `update-ca-trust` on the host — this script needs no
+#     change, however many there are.
+#
 # Defaults to a read-only profile; an explicit `--profile <name>` still wins,
 # and AWS_PROFILE / AWS_REGION already in the environment override the defaults.
 exec podman run --rm -i \
   --network host \
   -v "$HOME/.aws:/root/.aws" \
+  -v /etc/resolv.conf:/etc/resolv.conf:ro \
+  -v /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro \
+  -e AWS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \
   -e "AWS_PROFILE=${AWS_PROFILE:-readonly}" \
   -e "AWS_REGION=${AWS_REGION:-us-east-1}" \
   docker.io/amazon/aws-cli:2.36.50 "$@"
