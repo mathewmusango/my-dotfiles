@@ -4,6 +4,11 @@
 
 > **Why podman?** Containers run as the logged-in user, with no root daemon behind them — so a container cannot quietly gain root on the host. Two things here depend on it: the [`aws/`](../aws/README.md) module runs the AWS CLI as a container, and the repo's own checks run as compose services driven by `podman-compose` — see [`containers/checks/`](../containers/checks/README.md), called by [`scripts/checks/`](../scripts/checks/README.md).
 
+## Files
+
+- [`delegate.conf`](delegate.conf) — cgroup-controller delegation drop-in for `user@.service`
+- [`install.sh`](install.sh) — copies it into `/etc/systemd/system/user@.service.d/` (root)
+
 ## Install
 
 **1. Install podman** (plus compose, for the check stack)
@@ -48,7 +53,7 @@ hardened or btrfs host that is often the wrong place, so relocate it:
   ```toml
   [storage]
   driver    = "overlay"
-  graphroot = "/srv/containers/$UID"          # literal UID on disk, e.g. .../1000
+  graphroot = "/srv/myinfra/podman/$UID"       # literal UID on disk, e.g. .../1000
 
   [storage.options.overlay]
   mount_program = "/usr/bin/fuse-overlayfs"    # btrfs: the userspace overlay
@@ -64,5 +69,28 @@ hardened or btrfs host that is often the wrong place, so relocate it:
   `containers-common`, or use fully-qualified names (`docker.io/…`).
 - **btrfs image builds** can fail with `userxattr: no such device`; fix it with
   `mount -o remount,userxattr <fs>` on the build-context filesystem (persist in fstab).
+
+## Delegating cgroup controllers
+
+A rootless user unit exposes only `cpu memory pids` to its children by default. A
+privileged container nested under it then cannot see `cpuset`, and anything that
+wants a real cgroup tree inside the container — k3s, for one — exits with
+`failed to find cpuset cgroup (v2)`.
+
+Delegate the controllers once with the drop-in in [`delegate.conf`](delegate.conf):
+
+```sh
+sudo ./podman/install.sh
+# log out and back in (or reboot) so user@$UID.service restarts
+```
+
+Verify — it must list `cpuset`:
+
+```sh
+cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers
+```
+
+A running container picks the delegation up when it is next created or restarted;
+`podman restart <name>` is enough when only its own cgroup needs the new controllers.
 
 Upstream: <https://podman.io/docs>

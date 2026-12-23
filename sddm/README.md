@@ -6,7 +6,9 @@ hybrid-GPU laptop also stops the greeter from holding the discrete GPU open.
 ## Files
 
 - [`10-wayland.conf`](10-wayland.conf) — sets `DisplayServer=wayland`
-- [`install.sh`](install.sh) — copies it into `/etc/sddm.conf.d/` (root)
+- [`20-weston-pixman.conf`](20-weston-pixman.conf) — `[Wayland] CompositorCommand`:
+  Weston with `--shell=kiosk --renderer=pixman` (software renderer, not GL)
+- [`install.sh`](install.sh) — copies both into `/etc/sddm.conf.d/` (root)
 
 ## Setup
 
@@ -37,5 +39,7 @@ journalctl -b -t sddm -g DISPLAYSERVER_ERROR  # empty — no Wayland->X11 fallba
 - Without `weston` and `qt6-wayland` the Wayland greeter fails and SDDM **silently falls
   back to X11** — you keep the root Xorg process this module exists to remove, and the
   repeated failed attempts can hang the login screen. The `journalctl` line above is the tell.
+- `20-weston-pixman.conf` sets Weston's `--renderer=pixman`, so the greeter draws via the
+  software renderer rather than GL.
 
 More: [`SDDM`](https://wiki.archlinux.org/title/SDDM)

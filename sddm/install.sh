@@ -10,11 +10,15 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-dest=/etc/sddm.conf.d/10-wayland.conf
-if [ -e "$dest" ] && ! cmp -s "$DIR/10-wayland.conf" "$dest"; then
-    cp -p "$dest" "$dest.bak"
-    echo "backed up $dest -> $dest.bak"
-fi
+install_cfg() {
+    src="$1"; dest="$2"
+    if [ -e "$dest" ] && ! cmp -s "$src" "$dest"; then
+        cp -p "$dest" "$dest.bak"
+        echo "backed up $dest -> $dest.bak"
+    fi
+    install -Dm644 "$src" "$dest"
+    echo "installed $src -> $dest"
+}
 
-install -Dm644 "$DIR/10-wayland.conf" "$dest"
-echo "installed $DIR/10-wayland.conf -> $dest"
+install_cfg "$DIR/10-wayland.conf"       /etc/sddm.conf.d/10-wayland.conf
+install_cfg "$DIR/20-weston-pixman.conf" /etc/sddm.conf.d/20-weston-pixman.conf
