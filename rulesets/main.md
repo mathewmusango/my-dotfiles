@@ -2,14 +2,14 @@
 
 **Status:** 🟢 applied — live on `refs/heads/main` · **Config:** [`main.json`](main.json)
 
-**Purpose.** `main` binds every actor: pull requests only, one approval, squash only, six shared-check contexts, no bypass.
+**Purpose.** `main` binds contributors: pull requests only, one approval, squash only, six shared-check contexts. Repository admins may bypass — a direct push to `main` is allowed for them.
 
 | Field | Value |
 | --- | --- |
 | Enforcement | `active` |
 | Merge methods | `squash` only |
 | Approvals | 1 · stale reviews dismissed on push · review threads resolved · an extra approval for unattributed changes |
-| Bypass actors | none |
+| Bypass actors | repository admin — `always` (`actor_id` 5) |
 | Required checks | the six below, strict |
 | Also | `creation` · `deletion` · `non_fast_forward` · `required_signatures` · `code_scanning` (`high_or_higher`, analysis `errors`) |
 
