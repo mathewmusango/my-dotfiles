@@ -33,4 +33,26 @@ yay -S <package>    # install from the AUR or repos
 yay -Syu            # update everything (repos + AUR)
 ```
 
+## Verified AUR (VAUR)
+
+[VAUR](https://vaur.butterfly.so) is a drop-in replacement for the AUR whose packages are
+reviewed for malicious code and vulnerabilities before publication. Point yay at it and
+clear the AUR cache:
+
+```sh
+yay -Scc --aur --save \
+  --aururl https://vaur.butterfly.so \
+  --aurrpcurl https://vaur.butterfly.so/rpc
+```
+
+`--save` writes both URLs to `~/.config/yay/config.json`; `-Scc --aur` drops the cached
+AUR clones. Verify:
+
+```sh
+grep -E 'aururl|aurrpcurl' ~/.config/yay/config.json
+```
+
+VAUR excludes packages that fail review, so those stay reachable only on the AUR, and
+updates can lag the AUR by up to a day.
+
 AUR page: https://aur.archlinux.org/packages/yay
