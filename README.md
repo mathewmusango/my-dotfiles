@@ -24,6 +24,7 @@ my-dotfiles/
   ├── btrfs/                # LUKS + subvolumes layout, /etc/fstab reference
   ├── containers/checks/    # podman compose — one service per check
   ├── fastfetch/            # fastfetch designs: 01-minimal, 02-tree
+  ├── fingerprint/          # fingerprint login: PAM configs for SDDM + tty
   ├── git/                  # git itself (install notes)
   ├── gpg/                  # GnuPG agent config: common.conf, gpg-agent.conf
   ├── nerd-font/            # MesloLGS NF glyph font (install notes)
@@ -51,6 +52,7 @@ my-dotfiles/
 | [`aws/`](aws/README.md) | `~/.local/bin/aws` | `./install.sh` |
 | [`btrfs/`](btrfs/README.md) | — reference: subvolume layout + `/etc/fstab` | — |
 | [`fastfetch/`](fastfetch/README.md) | `~/.config/fastfetch/config.jsonc` | `./replace.sh <design>` |
+| [`fingerprint/`](fingerprint/README.md) | `/etc/pam.d/{sddm,system-local-login}` | `sudo ./install.sh` |
 | [`git/`](git/README.md) | — install notes only | — |
 | [`gpg/`](gpg/README.md) | `~/.gnupg/{common,gpg-agent}.conf` (overwrites) | `./install.sh` |
 | [`nerd-font/`](nerd-font/README.md) | — install notes only | — |
